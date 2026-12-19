@@ -71,7 +71,7 @@ button:hover { background: var(--blue); }
 /* Netcode project */
 .netcode { background: var(--card); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); }
-.ticks { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.ticks { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); row-gap: 2rem; }
 .ticks li { border-top: 3px solid var(--line); padding: .9rem .75rem 0 0; position: relative; font-size: .9375rem; line-height: 1.35; color: var(--soft); }
 .ticks li::before {
   content: ""; position: absolute; top: -9px; left: 0; width: 15px; height: 15px;
@@ -79,6 +79,12 @@ button:hover { background: var(--blue); }
 }
 .ticks .done { border-color: var(--blue); color: var(--ink); }
 .ticks .done::before { background: var(--blue); border-color: var(--blue); }
+.ticks .now { border-image: linear-gradient(90deg, var(--blue) 50%, var(--line) 50%) 1; color: var(--ink); }
+.ticks .now::before { background: linear-gradient(90deg, var(--blue) 50%, var(--card) 50%); border-color: var(--blue); }
+.media { margin-top: clamp(2rem, 5vw, 3rem); align-items: start; }
+.media figure { margin: 0; }
+.media video, .media img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #fff; }
+.media figcaption { color: var(--soft); font-size: .9375rem; padding-top: .6rem; }
 .facts { margin: 0; padding: 0; list-style: none; }
 .facts li { padding: .7rem 0; border-top: 1px solid var(--line); }
 .facts li:last-child { border-bottom: 1px solid var(--line); }
@@ -92,6 +98,21 @@ button:hover { background: var(--blue); }
 .shroom h2 small { display: block; font: 1.0625rem/1.4 var(--text); margin-top: .5rem; color: #b9b8a8; }
 .shroom figure { margin: 0; }
 .shroom figcaption { color: #b9b8a8; font-size: .9375rem; padding-top: .6rem; }
+
+/* Flash reduction */
+.flash { background: var(--card); border-top: 1px solid var(--line); }
+.flash h2 small { display: block; font: 1.0625rem/1.4 var(--text); margin-top: .5rem; color: var(--soft); }
+.flash .two { margin-top: 1.5rem; align-items: start; }
+.table { overflow-x: auto; }
+.table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table caption { text-align: left; color: var(--soft); font-size: .9375rem; padding-bottom: .6rem; }
+.table th, .table td { padding: .6rem .5rem; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.table th:first-child { text-align: left; padding-left: 0; }
+.table thead th { font-weight: 600; font-size: .9375rem; border-top: 0; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+.table tbody th { font-weight: 600; }
+.table th span { display: block; font-weight: 400; color: var(--soft); font-size: .875rem; }
+.table tbody tr:first-child { background: rgb(33 86 217 / .07); }
+.table .note { font-size: .9375rem; margin-top: 1rem; }
 
 /* WaveSketch */
 .wave { background: var(--blue); color: #fff; overflow: hidden; }
@@ -118,6 +139,8 @@ footer .links { font-size: 1.1875rem; margin-top: 1.5rem; }
   .screen figcaption { font-size: .9375rem; }
 }
 @media (max-width: 34rem) {
+  .table th, .table td { padding: .5rem .25rem; font-size: .875rem; }
+  .table th:first-child { hyphens: auto; }
   .screens { grid-template-columns: 1fr; gap: 1rem; }
   .controls label { grid-template-columns: 6rem minmax(0, 1fr) 4rem; width: 100%; }
 }
