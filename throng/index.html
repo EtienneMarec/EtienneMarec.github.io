@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThrongHandling, by Etienne Marec</title>
+<meta name="description" content="How many autonomous agents can live at 60 ticks per second on one laptop? A crowd built one layer at a time in C++20, with a city to run in your browser.">
+<meta property="og:title" content="ThrongHandling: how many agents fit in 4 ms?">
+<meta property="og:description" content="A crowd built one layer at a time in C++20, every version measured against the same budget. Run the city in your browser.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://etiennemarec.github.io/throng/">
+<meta property="og:image" content="https://etiennemarec.github.io/assets/throng.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='9' fill='%232156d9'/%3E%3Ccircle cx='23' cy='16' r='7' fill='none' stroke='%23cf3a26' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project">
+<a class="skip" href="#story">Skip to the results</a>
+
+<header class="intro">
+  <div class="wrap">
+    <div>
+      <p class="back"><a href="../">Etienne Marec</a></p>
+      <h1>ThrongHandling</h1>
+    </div>
+    <div>
+      <p><strong>How many autonomous agents can live at 60 ticks per second on one laptop, and what does each layer of behavior cost?</strong></p>
+      <p>I built a crowd one layer at a time in C++20. On 6 threads, 383,770 simple agents fit in the budget, or 128,926 in a city where they find their way, avoid each other and think less far from the camera.</p>
+      <ul class="links">
+        <li><a href="https://github.com/EtienneMarec/ThrongHandling">Source code and all results</a></li>
+        <li><a href="https://github.com/EtienneMarec/ThrongHandling/blob/main/docs/journal.md">Journal</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="live" aria-labelledby="live-title">
+  <div class="wrap">
+    <h2 id="live-title">Run the city</h2>
+    <div class="stage" id="stage">
+      <a class="start" id="start" href="demo/"><img src="city.webp" width="1200" height="675" alt="Top view of a city: agents near the middle are orange, those farther away blue"><span>Start the city</span></a>
+    </div>
+    <div class="under">
+      <p class="note">5,000 agents, live, on one thread of your browser. Change their number, or switch the levels of detail off and watch the time per tick. The state is the same bit for bit as in the native program; the times are those of your machine.</p>
+      <ul class="links"><li><a href="demo/">Open it full screen</a></li><li><button id="stop" type="button" hidden>Stop</button></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="story" aria-labelledby="layers-title">
+  <div class="wrap">
+    <h2 id="layers-title">Layer by layer</h2>
+    <div class="two">
+      <div>
+        <p>A frame lasts 16.7 ms at 60 Hz, and a game gives its AI only a share of it. I fixed that share at 4 ms per tick, for everything the agents do.</p>
+        <p>A version is judged by its 99th percentile, not by its median: a game cannot afford a spike. An agent count fits when 99% of its ticks stay under 4 ms.</p>
+        <p>The grid, the paths, the avoidance and the job system are written from the papers, with no AI library.</p>
+        <ul class="facts">
+          <li><b>Memory order first, then width.</b> Testing only the nearby agents fits 13 times more of them. Storing them side by side, in the order of the grid, 1.6 times more. AVX2, eight at a time, 3.3 times more.</li>
+          <li><b>Good avoidance is the expensive layer.</b> ORCA costs about 10 times the simple separation it replaces.</li>
+        </ul>
+      </div>
+      <figure>
+        <a href="budget.png"><img src="budget.png" width="1350" height="840" loading="lazy" alt="Agents that fit in 4 ms per tick, on 1 and 6 threads. Naive: 1,575 on 1 thread. Uniform grid: 20,223. Structure of arrays: 32,479. AVX2: 106,872. Threads: 98,684 and 383,770. City with walls and flow fields: 42,841 and 173,345. City with ORCA and routes that avoid the crowd: 2,535 and 11,967. The same with levels of detail: 8,743 and 128,926."></a>
+        <figcaption>Agents that fit in the budget, on a logarithmic scale.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="spikes-title">
+  <div class="wrap">
+    <h2 id="spikes-title">Two spikes the median hid</h2>
+    <div class="two">
+      <div>
+        <h3>Two threads on one processor</h3>
+        <p>On 6 threads, some ticks took about 0.7 to 1 ms more for the same work. I traced what every thread did in every phase. In 74% of the slow ticks, Windows had put two of my threads on the same logical processor: one had finished and kept spinning, while everyone waited for the other, which could not run.</p>
+        <p>Now a thread that arrives late finds the phase closed, and a spinning thread gives its processor back. On the next clean run, the 99th percentile at 50,000 agents had gone from 1.04 to 0.52 ms. The one-thread version, which this does not touch, had gained only 5%.</p>
+      </div>
+      <div>
+        <h3>One tick in 15</h3>
+        <p>In the city, the 20 slowest ticks out of 300 were exactly ticks 0, 15, 30 and so on: those that count the crowd, on a single thread. The median did not show it.</p>
+        <p>Sharing that count between the threads took the city from 50,654 to 128,926 agents, without changing one bit of the result.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="jam-title">
+  <div class="wrap">
+    <h2 id="jam-title">Better avoidance jammed the city</h2>
+    <div class="two">
+      <div>
+        <p>With simple separation, agents walk through each other in a crowd. ORCA keeps bodies apart, and in thin crowds it wins. At the density of this city it jammed: agents gave up 3.3 times more routes.</p>
+        <p>The fix was in the routes. Too many agents took the same few streets, walking against each other. The map that guides them is now rebuilt all the time, with an extra cost where the crowd is dense or walks the other way.</p>
+        <p>With both, agents give up half as many routes as with separation, and 86% more of them arrive. Separation alone gains little from the new routes: the city needed better avoidance and better routes, not one of the two.</p>
+      </div>
+      <div class="table">
+        <table>
+          <caption>20,000 agents, medians of 5 seeds; routes and arrivals per agent per minute</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">Routes given up</th><th scope="col">Arrivals</th><th scope="col">Overlap depth <span>99th percentile</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Separation</th><td>0.295</td><td>0.109</td><td>40 cm</td></tr>
+            <tr><th scope="row">Separation <span>routes avoid the crowd</span></th><td>0.265</td><td>0.107</td><td>40 cm</td></tr>
+            <tr><th scope="row">ORCA</th><td>0.978</td><td>0.148</td><td>under 1 cm</td></tr>
+            <tr class="best"><th scope="row">ORCA <span>routes avoid the crowd</span></th><td>0.145</td><td>0.203</td><td>1 cm</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="door-title">
+  <div class="wrap">
+    <h2 id="door-title">Two groups, one door</h2>
+    <div class="two">
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="door.jpg" width="1916" height="1132" aria-label="300 agents swap rooms through one door under four methods: separation, RVO, ORCA, and ORCA with one group at a time. No sound.">
+          <source src="door.mp4" type="video/mp4">
+        </video>
+        <figcaption>Two minutes in 30 seconds, same start for all four. Red: overlaps another agent by more than 5 cm.</figcaption>
+      </figure>
+      <div>
+        <p>300 agents swap rooms through a door 2 m wide. How many have arrived after two minutes, median of 5 seeds?</p>
+        <ul class="facts">
+          <li><b>Separation: 96%.</b> Its agents pass because they walk through each other.</li>
+          <li><b>RVO: 1%.</b> Both groups freeze in the first seconds.</li>
+          <li><b>ORCA: 53%.</b> Each crowd forms an arch on its side, and nobody gives way.</li>
+          <li><b>ORCA, one group at a time: 100%,</b> on every seed, in 81 to 88 seconds.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="lod-title">
+  <div class="wrap two">
+    <h2 id="lod-title">Ignoring beats thinking late</h2>
+    <div>
+      <p>Far from the camera, agents can think less. The plan was to let them decide less and less often. At one decision every 16 ticks, 14% fewer agents arrived: they still looked at the others, but too late, and blocked each other.</p>
+      <p>Beyond 80 m they now follow their route without looking at anyone. It costs less, stays closer to the full simulation (7% fewer arrivals), and fits 10 times more agents in the budget.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="wrong-title">
+  <div class="wrap">
+    <h2 id="wrong-title">What did not work</h2>
+    <ul class="list">
+      <li><h3>The target</h3><p>After the naive version I aimed for 400,000 simple agents on 6 threads. The result is 4% short.</p></li>
+      <li><h3>Keeping to the right</h3><p>At the door, the best of the variants let 74 to 79% of the agents through on the 3 seeds I tuned it on. On the 5 seeds kept for the report: 54%, against 53% with no rule. Part of the gain was luck.</p></li>
+      <li><h3>A whole sweep</h3><p>The first measures of the city were thrown away. The machine was idle at the start, then bursts from another program turned a pass into a fail. A written rule now detects a disturbed run and measures it again.</p></li>
+      <li><h3>My guess on utility AI</h3><p>I expected it to cost 5 to 20 times a state machine. It costs 2.7 times, 34 ns against 13, and finding a free place costs 125 ns whatever the method.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="now-title">
+  <div class="wrap">
+    <h2 id="now-title">Now, a village</h2>
+    <div class="two">
+      <div>
+        <p>10,000 inhabitants get hungry, sleep, look for company and have working hours. They choose among about 10,000 objects: beds, tables, workplaces, benches. A state machine, a behavior tree and a utility AI face the same situations and differ only in how they choose.</p>
+        <p>Choosing was not the hard part, sticking to the choice was. With the first rules, people set out for work, saw they were early, and turned back.</p>
+        <p>I am now giving the three a new need, to see which one is the easiest to change.</p>
+      </div>
+      <div>
+        <h3>Limits</h3>
+        <ul class="facts">
+          <li>One machine, a Core i7-13650HX laptop, idle during the measures. A real game shares its caches with everything else.</li>
+          <li>One kind of city, and a camera that does not move.</li>
+          <li>128,926 is interpolated between two measured counts: 80,000 agents (3.01 ms) and 160,000 (4.55 ms).</li>
+          <li>Only about 1,250 agents near the camera avoid each other at every tick. What this changes was measured with 20,000 agents, not at full size.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Read on</h2>
+    <p>I build these projects with AI assistance (Claude Code), and I test and document them. The numbers of this page come from the reports and the journal in the repository.</p>
+    <ul class="links">
+      <li><a href="https://github.com/EtienneMarec/ThrongHandling">Source code</a></li>
+      <li><a href="../">All projects</a></li>
+      <li><a href="mailto:etienne.marec.em@gmail.com">etienne.marec.em@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+<script>
+"use strict";
+// The city only runs on demand: it keeps one processor core busy.
+const start = document.getElementById("start");
+const stop = document.getElementById("stop");
+start.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const frame = document.createElement("iframe");
+  frame.src = "demo/";
+  frame.title = "ThrongHandling, a city of agents";
+  start.replaceWith(frame);
+  stop.hidden = false;
+  frame.focus();
+});
+stop.addEventListener("click", () => {
+  document.querySelector("#stage iframe").replaceWith(start);
+  stop.hidden = true;
+  start.focus();
+});
+</script>
+</body>
+</html>

@@ -132,44 +132,20 @@
     <h2 id="throng-title">ThrongHandling</h2>
     <div class="two">
       <div>
-        <p>How many autonomous agents can live at 60 ticks per second on one laptop, and what does each layer of behavior cost? I started with every pair of agents tested, then added one layer at a time in C++20, up to a city where agents find their way and avoid each other.</p>
-        <p>Every version has the same budget: 4 ms per tick for all the AI, in 99% of the ticks. The grid, the paths, the avoidance and the job system are written from the papers, with no AI library.</p>
-        <p>I am now giving the agents needs and working hours in a small village, to compare a state machine, a behavior tree and utility AI. All three get through a full day; choosing at random does not.</p>
+        <p>How many autonomous agents can live at 60 ticks per second on one laptop, and what does each layer of behavior cost? I built a crowd one layer at a time in C++20, with no AI library, and gave every version the same budget: 4 ms per tick for all the AI, in 99% of the ticks.</p>
+        <p>The first version held 1,575 agents. On 6 threads, 383,770 simple agents now fit, or 128,926 in a city where they find their way, avoid each other and think less far from the camera.</p>
+        <p>I am now giving them needs and working hours in a small village, to compare a state machine, a behavior tree and utility AI.</p>
         <ul class="links">
-          <li><a href="https://github.com/EtienneMarec/ThrongHandling">Source code and all results</a></li>
-          <li><a href="https://github.com/EtienneMarec/ThrongHandling/blob/main/docs/journal.md">Journal: tried, measured, dropped</a></li>
+          <li><a href="throng/"><strong>Run the city and read the story</strong></a></li>
+          <li><a href="https://github.com/EtienneMarec/ThrongHandling">Source code</a></li>
         </ul>
       </div>
-      <div class="table">
-        <table>
-          <caption>Agents that fit in the budget, on a Core i7-13650HX laptop</caption>
-          <thead>
-            <tr><th scope="col">Version</th><th scope="col">1 thread</th><th scope="col">6 threads</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Naive <span>every pair tested</span></th><td>1,575</td><td>–</td></tr>
-            <tr><th scope="row">Uniform grid <span>only the nearby agents</span></th><td>20,223</td><td>–</td></tr>
-            <tr><th scope="row">AVX2 <span>contiguous arrays, eight agents at a time</span></th><td>106,872</td><td>–</td></tr>
-            <tr><th scope="row">Threads <span>hand-written job system</span></th><td>98,684</td><td>383,770</td></tr>
-            <tr><th scope="row">City with avoidance <span>walls, routes, ORCA</span></th><td>2,535</td><td>11,967</td></tr>
-            <tr><th scope="row">Same city, levels of detail <span>less thought far from the camera</span></th><td>8,743</td><td>128,926</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="two media">
       <figure>
         <video controls muted loop playsinline preload="none" poster="assets/throng.jpg" width="1280" height="720" aria-label="80,000 agents walk through one city while the camera moves back, then two groups cross one door under four avoidance methods. No sound.">
           <source src="assets/throng.mp4" type="video/mp4">
         </video>
         <figcaption>80,000 agents in one city, then four ways to share a door.</figcaption>
       </figure>
-      <ul class="facts">
-        <li>The state is the same bit for bit on 1, 2 and 6 threads, with and without AVX2, and in WebAssembly. Tests check it.</li>
-        <li>One tick in 15 counted the crowd on a single thread. The median never showed it, the 99th percentile did: sharing that work took the last row from 50,654 to 128,926 agents.</li>
-        <li>The target was 400,000 agents on 6 threads, without walls. The result is 4% short.</li>
-        <li>With levels of detail, only about 1,250 agents near the camera avoid each other at every tick. Arrivals drop by 7% against the full simulation.</li>
-      </ul>
     </div>
   </div>
 </section>
