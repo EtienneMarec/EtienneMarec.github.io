@@ -160,20 +160,45 @@
 
 <section class="sheet" aria-labelledby="now-title">
   <div class="wrap">
-    <h2 id="now-title">Now, a village</h2>
+    <h2 id="now-title">Then, a village</h2>
     <div class="two">
       <div>
         <p>10,000 inhabitants get hungry, sleep, look for company and have working hours. They choose among about 10,000 objects: beds, tables, workplaces, benches. A state machine, a behavior tree and a utility AI face the same situations and differ only in how they choose.</p>
         <p>Choosing was not the hard part, sticking to the choice was. With the first rules, people set out for work, saw they were early, and turned back.</p>
-        <p>I am now giving the three a new need, to see which one is the easiest to change.</p>
+        <h3>Adding a need</h3>
+        <p>I then added the need to wash to all three, to see which one is the easiest to change. The utility AI took it in 3 lines and needed no correction: its score already weighs the distance and what else is urgent.</p>
+        <p>The state machine and the behavior tree took 11 lines each, and the same two corrections. People went home to wash during their break and came back late, then crossed the village to reach a free washstand.</p>
+        <p>The first official run caught that last one: on one seed, fewer than 89% of the people slept 6 hours with these two, for 95% required. In the second run, all three pass the eight criteria on the 5 seeds.</p>
+        <h3>Everyone at work at 8:00</h3>
+        <p>Working hours start between 7:00 and 9:00. When they all start at 8:00, the state machine fails its day: on the worst seed, 63% of the people are at work for at least 80% of their hours, instead of 97%.</p>
       </div>
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="village.jpg" width="1280" height="720" aria-label="A day in the village seen from above. Dots colored by activity move between homes, workplaces, taverns and squares, next to a clock and the number of people doing each activity. No sound.">
+          <source src="village.mp4" type="video/mp4">
+        </video>
+        <figcaption>24 hours in 40 seconds, with the utility AI. Each dot is one person.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="limits-title">
+  <div class="wrap">
+    <h2 id="limits-title">Limits</h2>
+    <div class="two">
       <div>
-        <h3>Limits</h3>
         <ul class="facts">
           <li>One machine, a Core i7-13650HX laptop, idle during the measures. A real game shares its caches with everything else.</li>
           <li>One kind of city, and a camera that does not move.</li>
           <li>128,926 is interpolated between two measured counts: 80,000 agents (3.01 ms) and 160,000 (4.55 ms).</li>
           <li>Only about 1,250 agents near the camera avoid each other at every tick. What this changes was measured with 20,000 agents, not at full size.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="facts">
+          <li>The ease of change rests on one added need and one author, who knew all three. The weights of the utility AI had been tuned before, which the count of lines leaves out.</li>
+          <li>The times per decision were measured before washing was added. They are to be measured again.</li>
+          <li>The seed that failed the first run is also in the second. Nothing was tuned on it, but it is no longer a seed never seen.</li>
         </ul>
       </div>
     </div>
