@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatencyTest, by Etienne Marec</title>
+<meta name="description" content="One tiny C++ game, four ways of hiding latency, measured under the same bad network: what each method costs, who is right about a hit, and what breaks when the network does.">
+<meta property="og:title" content="LatencyTest: who pays for the lag?">
+<meta property="og:description" content="One tiny C++ game, four ways of hiding latency, measured under the same bad network.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://etiennemarec.github.io/latency/">
+<meta property="og:image" content="https://etiennemarec.github.io/assets/latency-methods.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='9' fill='%232156d9'/%3E%3Ccircle cx='23' cy='16' r='7' fill='none' stroke='%23cf3a26' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project">
+<a class="skip" href="#methods">Skip to the results</a>
+
+<header class="intro">
+  <div class="wrap">
+    <div>
+      <p class="back"><a href="../">Etienne Marec</a></p>
+      <h1>LatencyTest</h1>
+    </div>
+    <div>
+      <p><strong>How do you keep a 2-player action game smooth and fair with a 150 ms round trip and 5% packet loss?</strong></p>
+      <p>No method removes the delay. Each one moves it somewhere else, and I measured where it goes.</p>
+      <ul class="links">
+        <li><a href="../#demo-title">Feel the lag yourself</a></li>
+        <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sheet" aria-labelledby="methods">
+  <div class="wrap">
+    <h2 id="methods">Four ways to hide it</h2>
+    <div class="two">
+      <div>
+        <p>I built the same tiny game with four ways of handling latency, in C++20 with no netcode library. Bots play it, so every method gets the same players and, thanks to a seed, the same lost packets.</p>
+        <p>Waiting for the server makes everything late. Prediction shows your own keys at once, and an opponent who is smooth but old. Rollback shows a recent opponent, who jumps when a guess of their keys was wrong.</p>
+        <p>Adaptive is my variation on rollback. It adds no delay to your keys up to a 150 ms round trip, and spreads each jump over 3 frames.</p>
+      </div>
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="../assets/latency-methods.png" width="1284" height="940" aria-label="The same bots on Blue's screen under four methods: naive and prediction on top, rollback and adaptive below. No sound.">
+          <source src="../assets/latency-methods.mp4" type="video/mp4">
+        </video>
+        <figcaption>Blue's screen under each method. Hollow circles are where the players really are.</figcaption>
+      </figure>
+    </div>
+    <div class="table media">
+      <table>
+        <caption>What Blue sees at 150 ms and 5% loss, means of 8 matches between bots</caption>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Own keys on screen after</th><th scope="col">Opponent's keys after</th><th scope="col">Opponent jumps per match</th><th scope="col">Corrections per match</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Naive <span>wait for the server</span></th><td>199 ms</td><td>199 ms</td><td>76</td><td>none</td></tr>
+          <tr><th scope="row">Prediction <span>then correct</span></th><td>0 ms</td><td>245 ms</td><td>0</td><td>4</td></tr>
+          <tr><th scope="row">Rollback <span>no server, guess and replay</span></th><td>33 ms</td><td>84 ms</td><td>294</td><td>361</td></tr>
+          <tr><th scope="row">Adaptive <span>rollback that follows the ping</span></th><td>1 ms</td><td>84 ms</td><td>566</td><td>362</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Adaptive has more jumps here because one jump can count as three smaller ones with these bots, which turn sharply. In duels, where players correct their aim a little at a time, it has 54 jumps per player and match, against 308 for rollback.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="hits">
+  <div class="wrap">
+    <h2 id="hits">Who is right about a hit?</h2>
+    <div class="two">
+      <div>
+        <p>With instant shots, the shooter, the target and the server each see a different moment. I took the rules that real games use from their developers' notes, and played them in duels between a 30 ms player and a 200 ms player.</p>
+        <p>Judge on the server's present, and the shooter pays: what they aim at is already the past. Judge on what the shooter saw, and the target pays: they are hit after reaching cover.</p>
+        <p><strong>No rule removes both errors. Each one picks who pays.</strong></p>
+      </div>
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="disputed.png" width="1284" height="940" aria-label="The same shot under two rules, on both players' screens. On top the server refuses the hit. Below it counts, although Blue is already behind a wall. No sound.">
+          <source src="disputed.mp4" type="video/mp4">
+        </video>
+        <figcaption>One disputed shot, slowed 4 times: Blue's screen on the left, Red's on the right. Top: Red sees a hit that the server refuses. Bottom: the hit counts, and Blue is hit 216 ms after reaching cover.</figcaption>
+      </figure>
+    </div>
+    <div class="table media">
+      <table>
+        <caption>A 30 ms player against a 200 ms player; one runs between two walls, the other holds</caption>
+        <thead>
+          <tr><th scope="col">Rule</th><th scope="col">Hits refused <span>30 ms shooter</span></th><th scope="col">Hits refused <span>200 ms shooter</span></th><th scope="col">Runner hit behind cover <span>on their own screen</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Present <span>what the server sees now</span></th><td>99%</td><td>100%</td><td>7 of 7</td></tr>
+          <tr><th scope="row">Rewind <span>what the shooter saw, up to 1 s ago</span></th><td>0%</td><td>0%</td><td>411 of 411</td></tr>
+          <tr><th scope="row">Claim <span>the shooter's screen, checked, as in Hunt: Showdown</span></th><td>0%</td><td>0%</td><td>411 of 411</td></tr>
+          <tr><th scope="row">Threshold <span>rewind below 140 ms of ping, as in Rainbow Six Siege</span></th><td>0%</td><td>100%</td><td>8 of 8</td></tr>
+          <tr><th scope="row">Rollback <span>no server</span></th><td>27%</td><td>27%</td><td>0 of 450</td></tr>
+          <tr><th scope="row">Adaptive <span>no added key delay</span></th><td>1%</td><td>2%</td><td>0 of 610</td></tr>
+        </tbody>
+      </table>
+      <p class="note">“Hits refused” counts the shots that hit on the shooter's screen and did not count. The two rules named after a game are my versions of what its developers described, not their code.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="packets">
+  <div class="wrap">
+    <h2 id="packets">One shot, packet by packet</h2>
+    <div class="two">
+      <figure>
+        <img src="rewind.png" width="1034" height="1078" loading="lazy" alt="Diagram of the packets between Blue, the server and Red around one shot. Red presses fire at tick 141, the server plays it at tick 149, Blue sees the hit at tick 151, after 13 ticks behind cover.">
+        <figcaption>The shot above when the server rewinds. Time goes down, and each line is a packet.</figcaption>
+      </figure>
+      <div>
+        <p>Averages say how often a rule is unfair. This diagram shows why. Red fires at tick 141, at a Blue who is still in the open on Red's screen. The server plays that key 8 ticks later, about 130 ms, and by then Blue has been hidden for a while.</p>
+        <p>To give Red that hit, the server has to look back by the round trip plus about 83 ms, the delay the game itself adds. A server that looks back 200 ms at most therefore never fully covers a player at 200 ms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="corner">
+  <div class="wrap">
+    <h2 id="corner">The corner belongs to whoever moves</h2>
+    <div class="two">
+      <p>Come round a corner, and you see the player holding it before they see you. With prediction, that head start is 116 ms when both play at 30 ms, and 250 ms when both play at 150 ms.</p>
+      <div>
+        <p>Even a perfect network leaves 83 ms, because the server waits a little and the screen smooths what it shows. With rollback, and equal pings, both see each other at the same time.</p>
+        <p class="note">Measured over 704 duels between bots.</p>
+      </div>
+    </div>
+    <figure class="media chart">
+      <img src="peek.png" width="1430" height="572" loading="lazy" alt="Two charts. The head start under prediction grows with the round trips, from 100 to 300 ms, while naive and rollback stay at 0. It also grows with the server buffer and the interpolation.">
+      <figcaption>The head start by round trip, then by what the game adds on its own.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="breaks">
+  <div class="wrap">
+    <h2 id="breaks">When the network breaks</h2>
+    <div class="two">
+      <div>
+        <p>Real networks do not lose packets evenly. The same 5% of losses, grouped in bursts of 8, freezes the opponent for half a second.</p>
+        <p>These tests found a real bug: after more than 7 lost messages in a row, rollback lost keys for good and hung. Messages now say what they received, and what is missing is sent again.</p>
+        <p>When the connection stops for 500 ms, rollback suffers most. The opponent freezes for 781 ms, and your own circle stops too, since a game cannot guess forever.</p>
+      </div>
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="stall.png" width="1284" height="470" aria-label="The same half-second stall on Blue's screen, under prediction on the left and rollback on the right. No sound.">
+          <source src="stall.mp4" type="video/mp4">
+        </video>
+        <figcaption>One 500 ms stall, slowed 4 times: prediction on the left, rollback on the right.</figcaption>
+      </figure>
+    </div>
+    <div class="two media">
+      <p>Sometimes the route itself changes, and a 50 ms round trip becomes 200 ms in the middle of a match. My prediction server set its pace on the first keys and kept it, so every later key arrived too late and the players stopped answering.</p>
+      <p>The server now follows the network: it waits for what is late, and gives the time back when things improve. No key goes missing, for about 10 ms more delay on the opponent when nothing changes.</p>
+    </div>
+    <figure class="media chart">
+      <img src="pace.png" width="1540" height="814" loading="lazy" alt="Prediction when the round trip goes from 50 to 200 ms, or back. With a pace set once, the opponent stops answering after the rise. With a pace that follows, the match goes on.">
+      <figcaption>A route change at 20 seconds. The grey line stops where the players stop answering.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="trust">
+  <div class="wrap">
+    <h2 id="trust">Why trust the numbers</h2>
+    <ul class="facts">
+      <li>The game uses whole numbers only, no clock and no hidden randomness, so any match can be replayed exactly.</li>
+      <li>One command remakes the 960 matches of the measurement grid, byte for byte, and every chart. 229 tests guard the rest.</li>
+      <li>With rollback, both machines ended all 96 test matches in the same state.</li>
+      <li>Over real UDP, two processes on one PC agreed on every one of the 3,600 ticks, in 6 matches out of 6, even with one clock running 1% fast.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="limits">
+  <div class="wrap">
+    <h2 id="limits">What it does not say</h2>
+    <ul class="list">
+      <li><h3>Bots, not people</h3><p>The numbers say what is on the screen and when. They do not say what feels good, and nobody has judged that yet.</p></li>
+      <li><h3>A tiny game</h3><p>Two circles cost almost nothing to simulate again. In a heavier game, rollback stops fitting in a frame once one tick costs about 3 ms at a 150 ms round trip.</p></li>
+      <li><h3>One machine</h3><p>The network is simulated, and real UDP has only run between two processes on one PC. Two people on two machines come next.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Read on</h2>
+    <p>I build these projects with AI assistance (Claude Code), and I test and document them. The numbers of this page come from the README and the steps in the repository.</p>
+    <ul class="links">
+      <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code and all results</a></li>
+      <li><a href="https://github.com/EtienneMarec/LatencyTest/blob/main/docs/steps.md">The 20 steps, each with its proof</a></li>
+      <li><a href="https://github.com/EtienneMarec/LatencyTest/blob/main/docs/research/hit-registration.md">Reading notes on hit registration</a></li>
+      <li><a href="../">All projects</a></li>
+      <li><a href="mailto:etienne.marec.em@gmail.com">etienne.marec.em@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

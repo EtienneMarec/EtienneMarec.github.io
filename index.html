@@ -59,45 +59,23 @@
 <section class="netcode" id="projects" aria-labelledby="netcode-title">
   <div class="wrap">
     <h2 id="netcode-title">LatencyTest</h2>
-    <div class="two">
+    <div class="two media">
       <div>
-        <p>How do you keep a 2-player action game smooth and fair with a 150 ms round trip and 5% packet loss? I built the same tiny C++ game with four ways of handling latency and measured them under identical conditions. Then I added instant shots and walls, to see who is right about a hit, and harder networks: bursts of losses, stalls, route changes.</p>
-        <p>The simulation uses no floating point and no clock, so any match can be replayed exactly. The network is simulated too, with a seed: every method faces the same bad luck.</p>
+        <p>How do you keep a 2-player action game smooth and fair with a 150 ms round trip and 5% packet loss? I built the same tiny C++ game with four ways of handling latency and measured them under identical conditions, down to the same lost packets.</p>
+        <p>Waiting for the server shows your own keys after 199 ms. Prediction shows them at once, but the opponent is 245 ms old. Rollback brings that down to 84 ms, and the opponent jumps when a guess was wrong.</p>
+        <p>Then I added instant shots and walls, to see who is right about a hit. No rule is fair to both players when their pings differ: each one picks who pays.</p>
         <p class="note">Only bots have played these matches, and real UDP has only run between two processes on one PC. Two people on two machines come next.</p>
         <ul class="links">
-          <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code and all results</a></li>
-          <li><a href="https://github.com/EtienneMarec/LatencyTest/blob/main/docs/steps.md">The steps, each with its proof</a></li>
+          <li><a href="latency/"><strong>See who pays for the lag</strong></a></li>
+          <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code</a></li>
         </ul>
       </div>
-      <div class="table">
-        <table>
-          <caption>What Blue sees at 150 ms and 5% loss, means of 8 matches between bots</caption>
-          <thead>
-            <tr><th scope="col">Method</th><th scope="col">Own keys on screen after</th><th scope="col">Opponent's keys after</th><th scope="col">Opponent jumps per match</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Naive <span>wait for the server</span></th><td>199 ms</td><td>199 ms</td><td>76</td></tr>
-            <tr><th scope="row">Prediction <span>then correct</span></th><td>0 ms</td><td>245 ms</td><td>0</td></tr>
-            <tr><th scope="row">Rollback <span>no server, guess and replay</span></th><td>33 ms</td><td>84 ms</td><td>294</td></tr>
-            <tr><th scope="row">Adaptive <span>rollback that follows the ping</span></th><td>1 ms</td><td>84 ms</td><td>566</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Adaptive spreads each jump over 3 frames, so one jump can count as three smaller ones with these bots, which turn sharply. In duels, where players correct their aim a little at a time, it has 54 jumps per player and match, against 308.</p>
-      </div>
-    </div>
-    <div class="two media">
       <figure>
         <video controls muted loop playsinline preload="none" poster="assets/latency-methods.png" width="1284" height="940" aria-label="The same bots on Blue's screen under four methods: naive and prediction on top, rollback and adaptive below. No sound.">
           <source src="assets/latency-methods.mp4" type="video/mp4">
         </video>
         <figcaption>Blue's screen under each method. Hollow circles are where the players really are.</figcaption>
       </figure>
-      <ul class="facts">
-        <li>No rule for counting hits is fair to both players when their pings differ. Judge on the present, and the shooter pays. Judge on what the shooter saw, and the target is hit after reaching cover.</li>
-        <li>The player who comes round a corner sees the other one first: 250 ms earlier with prediction at 150 ms, and no earlier with rollback when both pings are equal.</li>
-        <li>With rollback, both machines ended all 96 test matches in the same state, then 6 matches out of 6 over real UDP, even with one clock running 1% fast.</li>
-        <li>One command remakes the 960 matches of the measurement grid, byte for byte, and every chart.</li>
-      </ul>
     </div>
   </div>
 </section>
@@ -148,6 +126,28 @@
       </figure>
     </div>
   </div>
+</section>
+
+<section class="faddon" aria-labelledby="faddon-title">
+  <div class="wrap">
+    <h2 id="faddon-title">Calamity Faddon <small>Terraria mod, in development</small></h2>
+    <div class="two">
+      <figure>
+        <img src="calamity/mirage-mallah.webp" width="1280" height="720" loading="lazy" alt="A giant golden mask with two bandaged hands floats over a desert and raises a pillar of sand in front of the player">
+        <figcaption>Mirage Mallah, a boss that only existed as a wiki page.</figcaption>
+      </figure>
+      <div>
+        <p>When the community of Calamity, a very large Terraria mod, moved to a new wiki, the old one kept going and started inventing: weapons, bosses, dimensions, a whole system to tame bosses. I am making the game match it.</p>
+        <p>Python scripts index its 8,643 pages and turn them into game data, C# does the rest, and a self-test loads the real game in every mode. More than 1,400 pages are in so far. One of them says that the Brain of Cthulhu can be beaten at chess, so it can.</p>
+        <ul class="links">
+          <li><a href="calamity/"><strong>Meet the bosses and read the story</strong></a></li>
+          <li><a href="https://github.com/EtienneMarec/CalamityFaddon">Source code</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="row" tabindex="0" role="group" aria-label="Items of the mod"><img src="calamity/sprites.webp" width="2464" height="528" loading="lazy" alt="A wall of 168 pixel-art items: swords, guns, potions, armor, fish, hearts and stranger things"></div>
+  <p class="wrap credit">Fan project. Sprites: Calamity Mod (Azafure, LLC), and the artists of the wiki and of the addons it describes.</p>
 </section>
 
 <section class="flash" aria-labelledby="flash-title">
@@ -201,10 +201,6 @@
       <li>
         <div><h3><a href="https://github.com/EtienneMarec/AccessibilityMods/tree/main/research/screen-reader">Screen reader for Unity menus</a></h3><p class="note">AccessibilityMods, research. C#, Python. In progress.</p></div>
         <p>Can one mod read aloud the menus of several games, with no code or setting specific to any of them? The rules that choose the games and score the reader were written before the first test, and a score always comes with its noise.</p>
-      </li>
-      <li>
-        <div><h3><a href="https://github.com/EtienneMarec/CalamityFaddon">Calamity Fandom</a></h3><p class="note">Terraria mod, C# and Python. In progress.</p></div>
-        <p>Brings an 8,600-page community wiki into the game: its items, bosses, biomes, dimensions and invented systems, in two modes (faithful to the wiki, or balanced to play). Python scripts index the wiki and track progress, with more than 1,400 pages implemented so far, and a headless self-test checks every mode.</p>
       </li>
       <li>
         <div><h3><a href="https://github.com/EtienneMarec/SuperMod">SuperMod</a></h3><p class="note">Terraria mod, C#. Made with Lucas Tabary.</p></div>

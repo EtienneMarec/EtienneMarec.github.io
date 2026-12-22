@@ -101,6 +101,19 @@ button:hover { background: var(--blue); }
 .shroom figure { margin: 0; }
 .shroom figcaption { color: #b9b8a8; font-size: .9375rem; padding-top: .6rem; }
 
+/* Calamity Faddon */
+.faddon { background: #14101c; color: #ece8f2; }
+.faddon h2 small { display: block; font: 1.0625rem/1.4 var(--text); margin-top: .5rem; color: #aca4bb; }
+.faddon .two { align-items: center; }
+.faddon figure img { width: 100%; }
+.faddon figcaption, .faddon .credit { color: #aca4bb; font-size: .9375rem; }
+.faddon figcaption { padding-top: .6rem; }
+.faddon .row { margin-bottom: 1.5rem; }
+.faddon .credit { max-width: 78rem; margin: 0 auto; }
+.project .faddon { padding-top: 0; }
+.project .faddon .row { margin: 0 0 clamp(2rem, 5vw, 3.5rem); }
+.project .faddon .two { align-items: start; }
+
 /* Flash reduction */
 .flash { background: var(--card); border-top: 1px solid var(--line); }
 .flash h2 small { display: block; font: 1.0625rem/1.4 var(--text); margin-top: .5rem; color: var(--soft); }
@@ -116,6 +129,11 @@ button:hover { background: var(--blue); }
 .project h2 { font-size: clamp(2.4rem, 5.5vw, 4.25rem); }
 .project .two { align-items: start; }
 .project .facts { margin-top: 1.5rem; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.75rem clamp(1rem, 2.5vw, 2rem); margin-top: 2rem; }
+.shots figure { margin: 0; }
+.shots figcaption { color: var(--soft); padding-top: .5rem; }
+.shots b { color: var(--ink); }
+.chart { margin-inline: 0; margin-bottom: 0; }
 .back { margin-bottom: 1.5rem; }
 .sheet { background: var(--card); }
 .live { background: #0e1014; color: #ecEEf2; }

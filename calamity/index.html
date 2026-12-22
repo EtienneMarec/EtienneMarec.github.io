@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calamity Faddon, by Etienne Marec</title>
+<meta name="description" content="A Terraria mod that makes the game match a wiki that kept inventing things: 8,643 pages, bosses you can beat at chess, and a self-test that loads the game in every mode.">
+<meta property="og:title" content="Calamity Faddon: the wiki was wrong, so I changed the game">
+<meta property="og:description" content="A Terraria mod that makes the game match a wiki that kept inventing things, one page at a time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://etiennemarec.github.io/calamity/">
+<meta property="og:image" content="https://etiennemarec.github.io/calamity/mirage-mallah.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='9' fill='%232156d9'/%3E%3Ccircle cx='23' cy='16' r='7' fill='none' stroke='%23cf3a26' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project">
+<a class="skip" href="#wiki">Skip to the story</a>
+
+<header class="intro">
+  <div class="wrap">
+    <div>
+      <p class="back"><a href="../">Etienne Marec</a></p>
+      <h1>Calamity Faddon</h1>
+    </div>
+    <div>
+      <p><strong>A wiki full of things that were never in the game. What if the game had them?</strong></p>
+      <p>A Terraria mod in C#, with Python tools that read the wiki. In development, not released yet.</p>
+      <ul class="links">
+        <li><a href="https://github.com/EtienneMarec/CalamityFaddon">Source code</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="faddon" aria-labelledby="wiki">
+  <div class="row" tabindex="0" role="group" aria-label="Items of the mod"><img src="sprites.webp" width="2464" height="528" alt="A wall of 168 pixel-art items: swords, guns, potions, armor, fish, hearts and stranger things"></div>
+  <div class="wrap">
+    <h2 id="wiki">The wiki that kept inventing</h2>
+    <div class="two">
+      <div>
+        <p>Calamity is one of the largest mods for Terraria. When its community moved to a new wiki, the old one on Fandom stayed open, and people kept writing in it.</p>
+        <p>They renamed items, changed numbers, mixed in other fan addons, and described weapons, bosses and whole worlds that nobody had made.</p>
+      </div>
+      <div>
+        <p>I took a copy of its 8,643 pages and started to make the game match. 1,488 of them describe something Calamity does not have, and 818 real items have different stats there.</p>
+        <p>More than 1,400 pages are in the mod so far.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="bosses">
+  <div class="wrap">
+    <h2 id="bosses">Bosses from a page</h2>
+    <p>None of these are in Calamity. Each one was built from its wiki page: how to summon it, how it attacks, what it drops.</p>
+    <div class="shots">
+      <figure><img src="mirage-mallah.webp" width="1280" height="720" loading="lazy" alt="A giant golden mask with two bandaged hands floats over a desert and raises a pillar of sand"><figcaption><b>Mirage Mallah</b>, a desert spirit fought after Golem.</figcaption></figure>
+      <figure><img src="wall-of-bronze.webp" width="1280" height="720" loading="lazy" alt="A wall of bronze machinery and human faces fills the height of the screen"><figcaption><b>The Wall of Bronze</b>, a mechanical Wall of Flesh.</figcaption></figure>
+      <figure><img src="phytogen.webp" width="1280" height="720" loading="lazy" alt="A ball of leaves and flowers with a pineapple heart, held by four thorny vines"><figcaption><b>Phytogen</b>, hidden in the Underground Jungle.</figcaption></figure>
+      <figure><img src="starborn-moth.webp" width="1280" height="720" loading="lazy" alt="A large pink and purple moth flies over a dark forest"><figcaption><b>The Starborn Moth</b>, for the end of the game.</figcaption></figure>
+      <figure><img src="umbrus.webp" width="1280" height="720" loading="lazy" alt="A figure made of floating violet crystal shards hovers over a snowy forest"><figcaption><b>Purgatory Arbiter, Umbrus</b>, a superboss after the Boss Rush.</figcaption></figure>
+      <figure><img src="yaldxoroath.webp" width="1280" height="720" loading="lazy" alt="A black and white winged creature surrounded by white sigils in a night sky"><figcaption><b>Yald'xoroath</b>. Yes, the wiki had this one too.</figcaption></figure>
+    </div>
+    <div class="two media">
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="bosses.webp" width="1280" height="720" aria-label="Three scenes: the Destroyer of Sanity, a dark brain with tentacles, follows the player; The Calamity, a small blue creature, throws spikes; then a cave with a glowing door in the Dragon's Aerie. No sound.">
+          <source src="bosses.mp4" type="video/mp4">
+        </video>
+        <figcaption>The Destroyer of Sanity, The Calamity, and a door in the Dragon's Aerie.</figcaption>
+      </figure>
+      <div>
+        <p>Nobody is playing in these pictures. The game films itself: a script summons a boss, moves a character around it and records each frame at a fixed pace.</p>
+        <p>Many fights of this mod flash. This page shows those as still pictures, and its one video passes seizurecheck for the WCAG 2.3.1 rule.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="taming">
+  <div class="wrap">
+    <h2 id="taming">Beat the brain at chess</h2>
+    <div class="two">
+      <div>
+        <p>The wiki says that every boss can be tamed, each in its own way, if you never hurt it. So they can. More than 40 of the 50 have their method in the mod.</p>
+        <p>I added one rule of my own: it must be possible to finish the game without killing a single boss.</p>
+      </div>
+      <ul class="facts">
+        <li><b>Brain of Cthulhu:</b> beat it at chess, on a holographic board.</li>
+        <li><b>Eye of Cthulhu:</b> run 30 circles around it, all in the same direction.</li>
+        <li><b>Skeletron:</b> arm-wrestle the Old Man.</li>
+        <li><b>The Hive Mind:</b> place 100 books during the fight.</li>
+        <li><b>The Twins:</b> stare at each one for a minute.</li>
+        <li><b>The Fabricational Quartet:</b> file Draedon's taxes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="absurd">
+  <div class="wrap">
+    <h2 id="absurd">When the wiki makes no sense</h2>
+    <p>Some pages contradict themselves, and some are jokes. The game still needs one answer, so every choice the wiki does not make for me is written down in a log.</p>
+    <ul class="list">
+      <li><h3>A first boss with 350,000 health</h3><p>The Desert Scourge page calls it a late-game boss, one of the easiest, to be fought before the Eye of Cthulhu, which is one of the first bosses of the game.</p></li>
+      <li><h3>√-1 alloy bars</h3><p>A recipe cannot ask for an imaginary number of bars, or for -1 of them. The game keeps its own recipe.</p></li>
+      <li><h3>22 billion pieces of meat</h3><p>That is what one page drops, and it stopped the whole mod from loading. Quantities now stop at 2,147,483,647, the largest number the game can count.</p></li>
+      <li><h3>Meatmetal Sans</h3><p>The page of a boss called Ravager now describes a character from another game. The mod follows the page, down to the word “MISS” when you hit him.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="modes">
+  <div class="wrap">
+    <h2 id="modes">Two ways to believe a wiki</h2>
+    <div class="two">
+      <div>
+        <h3>Calamity++</h3>
+        <p>The default. Calamity stays, the wiki's content is added to it, and a balancing pass makes the whole playable.</p>
+      </div>
+      <div>
+        <h3>Full Fandom</h3>
+        <p>Only what the wiki says, stats included. What it never mentions is hidden, however unfair the result.</p>
+      </div>
+    </div>
+    <p>Each world remembers its mode. Both also get the systems the wiki made up: 17 elements with resistances and weaknesses, proficiency levels, a Spy class, and four dimensions to visit.</p>
+    <div class="shots">
+      <figure><img src="caelus.webp" width="1280" height="720" loading="lazy" alt="Mountains, a waterfall and a small floating island of red rock"><figcaption><b>Caelus</b>, islands in an empty sky.</figcaption></figure>
+      <figure><img src="aerie.webp" width="1280" height="720" loading="lazy" alt="A cave in a floating island, with a glowing orange door"><figcaption><b>The Dragon's Aerie</b>, the forgotten home of the dragons.</figcaption></figure>
+      <figure><img src="exosphere.webp" width="1280" height="720" loading="lazy" alt="A machine stands in the rain above long dark platforms"><figcaption><b>The Exosphere</b>, “a land of eternal storm”.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="tools">
+  <div class="wrap">
+    <h2 id="tools">From page to game</h2>
+    <div class="two">
+      <div>
+        <p>Nobody can keep 8,643 pages in mind, so scripts do. One indexes the wiki, finds what Calamity already has, and tracks what is left. Others turn pages into data: names, stats, recipes, what each enemy drops.</p>
+        <p>What a page describes in words, such as an attack or a chess game, is written in C#.</p>
+      </div>
+      <ul class="facts">
+        <li>After each change, a self-test starts the real game without a window, once per mode, and checks the content from the inside.</li>
+        <li>I keep my own corrected copy of the wiki. When the two modes differ, the page holds both answers, and the scripts read the right one.</li>
+        <li>What a script cannot judge goes on a checklist that I play through by hand.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="limits">
+  <div class="wrap">
+    <h2 id="limits">What is missing</h2>
+    <ul class="list">
+      <li><h3>A release</h3><p>The mod is not on the Steam Workshop. It can be built from the source code.</p></li>
+      <li><h3>Many pages</h3><p>The wiki is far from done: many of its items, blocks and events are still to make.</p></li>
+      <li><h3>A full playthrough</h3><p>The balance has been worked on piece by piece. Nobody has played the game from start to end with it.</p></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Read on</h2>
+    <p>Calamity Faddon is a fan project, not affiliated with the Calamity Mod team, Re-Logic or Fandom. The sprites on this page belong to their authors: Re-Logic for Terraria, Azafure, LLC for Calamity Mod, and the artists and contributors of the wiki and of the fan addons it describes.</p>
+    <p>I build these projects with AI assistance (Claude Code), and I test and document them. The numbers of this page come from the reports and the decision log in the repository.</p>
+    <ul class="links">
+      <li><a href="https://github.com/EtienneMarec/CalamityFaddon">Source code</a></li>
+      <li><a href="https://github.com/EtienneMarec/CalamityFaddon/blob/master/reports/README.md">Progress report</a></li>
+      <li><a href="../">All projects</a></li>
+      <li><a href="mailto:etienne.marec.em@gmail.com">etienne.marec.em@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
