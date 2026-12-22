@@ -108,10 +108,32 @@ button:hover { background: var(--blue); }
 .faddon figure img { width: 100%; }
 .faddon figcaption, .faddon .credit { color: #aca4bb; font-size: .9375rem; }
 .faddon figcaption { padding-top: .6rem; }
-.faddon .row { margin-bottom: 1.5rem; }
 .faddon .credit { max-width: 78rem; margin: 0 auto; }
+
+/* Item rows: each slides by 4 cells and back, every other one the other way */
+.items { --cell: 44px; margin: clamp(2rem, 5vw, 3.5rem) 0 1.5rem; position: relative; }
+.items div { overflow: hidden; }
+.items i {
+  display: block; height: var(--cell); width: calc(100% + 4 * var(--cell));
+  background: url(calamity/sprites.webp) repeat-x; image-rendering: pixelated;
+}
+.items i:nth-child(2) { background-position-y: calc(-1 * var(--cell)); }
+.items i:nth-child(3) { background-position-y: calc(-2 * var(--cell)); }
+.items i:nth-child(4) { background-position-y: calc(-3 * var(--cell)); }
+.items i:nth-child(5) { background-position-y: calc(-4 * var(--cell)); }
+.items i:nth-child(6) { background-position-y: calc(-5 * var(--cell)); }
+.items button { display: none; margin: .75rem var(--gutter) 0 auto; padding: .3rem .9rem; min-width: 0; background: #3a3050; color: inherit; }
+.items button:hover, .items button[aria-pressed="true"] { background: #5a4b7c; }
+@media (prefers-reduced-motion: no-preference) {
+  .items i { animation: slide 4s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+  .items i:nth-child(even) { animation-direction: alternate-reverse; }
+  .items.still i { animation-play-state: paused; }
+  .items button { display: block; }
+}
+@keyframes slide { to { transform: translateX(calc(-4 * var(--cell))); } }
+
 .project .faddon { padding-top: 0; }
-.project .faddon .row { margin: 0 0 clamp(2rem, 5vw, 3.5rem); }
+.project .items { margin: 0 0 clamp(1rem, 3vw, 2rem); }
 .project .faddon .two { align-items: start; }
 
 /* Flash reduction */

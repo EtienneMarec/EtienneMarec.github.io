@@ -34,7 +34,10 @@
 
 <main>
 <section class="faddon" aria-labelledby="wiki">
-  <div class="row" tabindex="0" role="group" aria-label="Items of the mod"><img src="sprites.webp" width="2464" height="528" alt="A wall of 168 pixel-art items: swords, guns, potions, armor, fish, hearts and stranger things"></div>
+  <div class="items">
+    <div role="img" aria-label="Rows of pixel-art items sliding left and right: swords, guns, potions, armor, fish, hearts and stranger things"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.parentNode.classList.toggle('still'))">Pause</button>
+  </div>
   <div class="wrap">
     <h2 id="wiki">The wiki that kept inventing</h2>
     <div class="two">
