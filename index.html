@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etienne Marec, game programmer</title>
-<meta name="description" content="Games, mods and netcode experiments by Etienne Marec, final-year engineering student looking for a 6-month programming internship from March 2027.">
+<meta name="description" content="Games, mods and measured experiments in netcode, crowds and accessibility by Etienne Marec, final-year engineering student looking for a 6-month programming internship from March 2027.">
 <meta property="og:title" content="Etienne Marec, game programmer">
-<meta property="og:description" content="Games, mods and netcode experiments. Looking for a 6-month programming internship from March 2027.">
+<meta property="og:description" content="Games, mods and measured experiments in netcode, crowds and accessibility. Looking for a 6-month programming internship from March 2027.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://etiennemarec.github.io/">
 <meta property="og:image" content="https://etiennemarec.github.io/assets/shroomhunt.jpg">
@@ -20,7 +20,7 @@
   <div class="wrap">
     <h1>Etienne Marec</h1>
     <div>
-      <p>I make games and mods, and I am currently working on netcode. I am in my final year of engineering school at Télécom Nancy, France.</p>
+      <p>I make games and mods, and I measure what makes them work: netcode, crowds of agents, filters for flashing images. I am in my final year of engineering school at Télécom Nancy, France.</p>
       <p><strong>I am looking for a 6-month programming internship abroad, from March 2027.</strong></p>
       <ul class="links">
         <li><a href="mailto:etienne.marec.em@gmail.com">Email</a></li>
@@ -61,46 +61,44 @@
     <h2 id="netcode-title">LatencyTest</h2>
     <div class="two">
       <div>
-        <p>How do you keep a 2-player action game smooth and fair with a 150 ms round trip and 5% packet loss? I built the same tiny C++ game three times (naive, prediction, rollback) and measured each answer under identical conditions. I am now adding instant shots and walls, to measure who is right about a hit.</p>
+        <p>How do you keep a 2-player action game smooth and fair with a 150 ms round trip and 5% packet loss? I built the same tiny C++ game with four ways of handling latency and measured them under identical conditions. Then I added instant shots and walls, to see who is right about a hit, and harder networks: bursts of losses, stalls, route changes.</p>
         <p>The simulation uses no floating point and no clock, so any match can be replayed exactly. The network is simulated too, with a seed: every method faces the same bad luck.</p>
+        <p class="note">Only bots have played these matches, and real UDP has only run between two processes on one PC. Two people on two machines come next.</p>
         <ul class="links">
-          <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code</a></li>
-          <li><a href="https://github.com/EtienneMarec/LatencyTest/blob/main/docs/journal.md">Journal, failures included</a></li>
+          <li><a href="https://github.com/EtienneMarec/LatencyTest">Source code and all results</a></li>
+          <li><a href="https://github.com/EtienneMarec/LatencyTest/blob/main/docs/steps.md">The steps, each with its proof</a></li>
         </ul>
       </div>
-      <ul class="facts">
-        <li>Prediction shows your own keys at once instead of after 199 ms, and takes the opponent's jumps from 76 per match to 0, for 46 ms more delay on the opponent.</li>
-        <li>With rollback, both machines ended all 96 test matches in the same state, then 6 matches out of 6 over real UDP, even with one clock running 1% fast.</li>
-        <li>One command remakes the 960 matches of the measurement grid, byte for byte, and every chart.</li>
-        <li>For the server to judge a shot on what the shooter saw, it must look back the round trip plus 83 ms: 300 ms for a 200 ms player.</li>
-      </ul>
+      <div class="table">
+        <table>
+          <caption>What Blue sees at 150 ms and 5% loss, means of 8 matches between bots</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">Own keys on screen after</th><th scope="col">Opponent's keys after</th><th scope="col">Opponent jumps per match</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Naive <span>wait for the server</span></th><td>199 ms</td><td>199 ms</td><td>76</td></tr>
+            <tr><th scope="row">Prediction <span>then correct</span></th><td>0 ms</td><td>245 ms</td><td>0</td></tr>
+            <tr><th scope="row">Rollback <span>no server, guess and replay</span></th><td>33 ms</td><td>84 ms</td><td>294</td></tr>
+            <tr><th scope="row">Adaptive <span>rollback that follows the ping</span></th><td>1 ms</td><td>84 ms</td><td>566</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Adaptive spreads each jump over 3 frames, so one jump can count as three smaller ones with these bots, which turn sharply. In duels, where players correct their aim a little at a time, it has 54 jumps per player and match, against 308.</p>
+      </div>
     </div>
     <div class="two media">
       <figure>
-        <video controls muted loop playsinline preload="none" poster="assets/latency-compare.jpg" width="1284" height="470" aria-label="The same 10 seconds on Blue's screen: on the left the client waits for the server, on the right it predicts. No sound.">
-          <source src="assets/latency-compare.mp4" type="video/mp4">
+        <video controls muted loop playsinline preload="none" poster="assets/latency-methods.png" width="1284" height="940" aria-label="The same bots on Blue's screen under four methods: naive and prediction on top, rollback and adaptive below. No sound.">
+          <source src="assets/latency-methods.mp4" type="video/mp4">
         </video>
-        <figcaption>Same keys, same network: waiting for the server (left) against prediction (right).</figcaption>
+        <figcaption>Blue's screen under each method. Hollow circles are where the players really are.</figcaption>
       </figure>
-      <figure>
-        <a href="assets/latency-delay.png"><img src="assets/latency-delay.png" width="1430" height="825" loading="lazy" alt="Line charts of the delay between a key and the screen against the round trip. Naive grows with the round trip; prediction keeps your own keys at 0 ms but shows the opponent later; rollback stays near 33 ms for your keys and is the fastest for the opponent's."></a>
-        <figcaption>Delay between a key and the screen, for each method, by round trip and packet loss.</figcaption>
-      </figure>
+      <ul class="facts">
+        <li>No rule for counting hits is fair to both players when their pings differ. Judge on the present, and the shooter pays. Judge on what the shooter saw, and the target is hit after reaching cover.</li>
+        <li>The player who comes round a corner sees the other one first: 250 ms earlier with prediction at 150 ms, and no earlier with rollback when both pings are equal.</li>
+        <li>With rollback, both machines ended all 96 test matches in the same state, then 6 matches out of 6 over real UDP, even with one clock running 1% fast.</li>
+        <li>One command remakes the 960 matches of the measurement grid, byte for byte, and every chart.</li>
+      </ul>
     </div>
-    <ol class="ticks" start="0" aria-label="Project progress, 19 December 2026">
-      <li class="done">Skeleton and tests</li>
-      <li class="done">Deterministic simulation</li>
-      <li class="done">Simulated network</li>
-      <li class="done">Naive</li>
-      <li class="done">Prediction</li>
-      <li class="done">Rollback</li>
-      <li class="done">Real UDP</li>
-      <li class="done">Measurements</li>
-      <li>Showcase</li>
-      <li class="done">Hit registration</li>
-      <li class="done">Rewind</li>
-      <li class="now">Other hit rules</li>
-    </ol>
   </div>
 </section>
 
@@ -129,6 +127,53 @@
   </div>
 </section>
 
+<section class="throng" aria-labelledby="throng-title">
+  <div class="wrap">
+    <h2 id="throng-title">ThrongHandling</h2>
+    <div class="two">
+      <div>
+        <p>How many autonomous agents can live at 60 ticks per second on one laptop, and what does each layer of behavior cost? I started with every pair of agents tested, then added one layer at a time in C++20, up to a city where agents find their way and avoid each other.</p>
+        <p>Every version has the same budget: 4 ms per tick for all the AI, in 99% of the ticks. The grid, the paths, the avoidance and the job system are written from the papers, with no AI library.</p>
+        <p>I am now giving the agents needs and working hours in a small village, to compare a state machine, a behavior tree and utility AI. All three get through a full day; choosing at random does not.</p>
+        <ul class="links">
+          <li><a href="https://github.com/EtienneMarec/ThrongHandling">Source code and all results</a></li>
+          <li><a href="https://github.com/EtienneMarec/ThrongHandling/blob/main/docs/journal.md">Journal: tried, measured, dropped</a></li>
+        </ul>
+      </div>
+      <div class="table">
+        <table>
+          <caption>Agents that fit in the budget, on a Core i7-13650HX laptop</caption>
+          <thead>
+            <tr><th scope="col">Version</th><th scope="col">1 thread</th><th scope="col">6 threads</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Naive <span>every pair tested</span></th><td>1,575</td><td>–</td></tr>
+            <tr><th scope="row">Uniform grid <span>only the nearby agents</span></th><td>20,223</td><td>–</td></tr>
+            <tr><th scope="row">AVX2 <span>contiguous arrays, eight agents at a time</span></th><td>106,872</td><td>–</td></tr>
+            <tr><th scope="row">Threads <span>hand-written job system</span></th><td>98,684</td><td>383,770</td></tr>
+            <tr><th scope="row">City with avoidance <span>walls, routes, ORCA</span></th><td>2,535</td><td>11,967</td></tr>
+            <tr><th scope="row">Same city, levels of detail <span>less thought far from the camera</span></th><td>8,743</td><td>128,926</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="two media">
+      <figure>
+        <video controls muted loop playsinline preload="none" poster="assets/throng.jpg" width="1280" height="720" aria-label="80,000 agents walk through one city while the camera moves back, then two groups cross one door under four avoidance methods. No sound.">
+          <source src="assets/throng.mp4" type="video/mp4">
+        </video>
+        <figcaption>80,000 agents in one city, then four ways to share a door.</figcaption>
+      </figure>
+      <ul class="facts">
+        <li>The state is the same bit for bit on 1, 2 and 6 threads, with and without AVX2, and in WebAssembly. Tests check it.</li>
+        <li>One tick in 15 counted the crowd on a single thread. The median never showed it, the 99th percentile did: sharing that work took the last row from 50,654 to 128,926 agents.</li>
+        <li>The target was 400,000 agents on 6 threads, without walls. The result is 4% short.</li>
+        <li>With levels of detail, only about 1,250 agents near the camera avoid each other at every tick. Arrivals drop by 7% against the full simulation.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="flash" aria-labelledby="flash-title">
   <div class="wrap">
     <h2 id="flash-title">Flash reduction <small>AccessibilityMods, research</small></h2>
@@ -136,7 +181,7 @@
       <div>
         <p>Flashing images can trigger seizures in some players. Can a game hold back the risky flashes in real time without spoiling the rest of the picture? I am answering offline first, in Python, before writing a filter for the GPU.</p>
         <p>Each filter sees one image at a time, as a game would. Filters are judged only by external tools: seizurecheck for the WCAG 2.3.1 rule, and EA's IRIS as a second opinion. They run on 26 test sequences of my own, 52 videos from the Trace Center, and nine excerpts of open Blender films for the cost on ordinary pictures.</p>
-        <p class="note">No video on this page flashes, on purpose. The same project holds the mods themselves, starting with camera shake in Hollow Knight (in progress).</p>
+        <p class="note">No video on this page flashes, on purpose. Next, the same filters on nine excerpts of commercial games, from Battletoads to Alan Wake 2.</p>
         <ul class="links">
           <li><a href="https://github.com/EtienneMarec/AccessibilityMods/tree/main/research/flash-reduction">Research notes and results</a></li>
           <li><a href="https://github.com/EtienneMarec/AccessibilityMods">Source code</a></li>
@@ -149,7 +194,7 @@
             <tr><th scope="col">Filter</th><th scope="col">Mine fixed <span>of 12</span></th><th scope="col">Trace fixed <span>of 22</span></th><th scope="col">Passing broken</th><th scope="col">Film frames changed</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">zone-window <span>mine, latest</span></th><td>11</td><td>22</td><td>0</td><td>35%</td></tr>
+            <tr><th scope="row">zone-window <span>mine, best so far</span></th><td>11</td><td>22</td><td>0</td><td>35%</td></tr>
             <tr><th scope="row">zone-budget <span>mine, first</span></th><td>11</td><td>22</td><td>0</td><td>80%</td></tr>
             <tr><th scope="row">speed-limit <span>baseline</span></th><td>10</td><td>16</td><td>0</td><td>99.9%</td></tr>
             <tr><th scope="row">FFmpeg <span>photosensitivity filter</span></th><td>2</td><td>0</td><td>0</td><td>4.1%</td></tr>
@@ -166,7 +211,7 @@
     <img src="assets/wavesketch.webp" width="1080" height="957" loading="lazy" alt="WaveSketch interface drawn on a torn sheet of paper, with a waveform, knobs and a piano keyboard">
     <div>
       <h2 id="wave-title">WaveSketch</h2>
-      <p>A synthesizer that plays the waveform you draw with the mouse. It is a VST3 plugin in C++ with JUCE, and also runs on its own.</p>
+      <p>A synthesizer that plays the waveform you draw with the mouse. It is a VST3 plugin in C++ with JUCE, and also runs on its own. It passes pluginval, a plugin validator, at its strictest level.</p>
       <p>The interface is my original paper sketch, down to the torn edges. Its hand-drawn font is the one used for the titles of this page. You can redraw the wave while a note is playing: a 20 ms crossfade avoids clicks.</p>
       <ul class="links"><li><a href="https://github.com/EtienneMarec/WaveSketch">Source code</a></li></ul>
     </div>
@@ -177,6 +222,10 @@
   <div class="wrap">
     <h2 id="more-title">Mods and other work</h2>
     <ul class="list">
+      <li>
+        <div><h3><a href="https://github.com/EtienneMarec/AccessibilityMods/tree/main/research/screen-reader">Screen reader for Unity menus</a></h3><p class="note">AccessibilityMods, research. C#, Python. In progress.</p></div>
+        <p>Can one mod read aloud the menus of several games, with no code or setting specific to any of them? The rules that choose the games and score the reader were written before the first test, and a score always comes with its noise.</p>
+      </li>
       <li>
         <div><h3><a href="https://github.com/EtienneMarec/CalamityFaddon">Calamity Fandom</a></h3><p class="note">Terraria mod, C# and Python. In progress.</p></div>
         <p>Brings an 8,600-page community wiki into the game: its items, bosses, biomes, dimensions and invented systems, in two modes (faithful to the wiki, or balanced to play). Python scripts index the wiki and track progress, with more than 1,400 pages implemented so far, and a headless self-test checks every mode.</p>
@@ -191,15 +240,15 @@
       </li>
       <li>
         <div><h3><a href="https://github.com/EtienneMarec/NoitaEyeMessageResearch">Noita eye messages</a></h3><p class="note">Python, statistics.</p></div>
-        <p>Noita hides 1,036 symbols that players are still trying to decipher. I tested which kinds of cipher the data rules out. I have not decrypted anything, and the report says exactly where each attack stops.</p>
+        <p>Noita hides 1,036 symbols that players spent years trying to decipher. I tested which kinds of cipher the data rules out, and the report says exactly where each attack stops. I did not decrypt them: <a href="https://github.com/Amon0x/noita-eyes">others solved the puzzle</a> in December 2026.</p>
       </li>
       <li>
         <div><h3><a href="https://github.com/EtienneMarec/DemoStage">Fire-detection software</a></h3><p class="note">Internship at Marinelec Technologies, summer 2026. C#, WPF.</p></div>
         <p>FOX_Soft, a desktop app that configures fire-detection systems on ships: four major releases in ten weeks and 1,255 automated tests. The link is an interactive demo with made-up data.</p>
       </li>
       <li>
-        <div><h3><a href="https://github.com/EtienneMarec/NoteTransfer">Notes Transfert</a></h3><p class="note">Browser extension, TypeScript.</p></div>
-        <p>Moves your movie ratings between AlloCiné, SensCritique, Letterboxd and IMDb. Everything stays in your browser.</p>
+        <div><h3><a href="https://github.com/EtienneMarec/NoteTransfer">Notes Transfert</a></h3><p class="note">Browser extension, TypeScript. <a href="https://github.com/EtienneMarec/NoteTransfer/releases/tag/v1.0.0">Version 1.0</a>.</p></div>
+        <p>Moves your movie ratings between AlloCiné, SensCritique, Letterboxd and IMDb. Works in Chrome and Firefox. Everything runs in your browser, and an existing rating is never overwritten by default.</p>
       </li>
     </ul>
   </div>
