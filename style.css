@@ -156,6 +156,7 @@ button:hover { background: var(--blue); }
 .shots figcaption { color: var(--soft); padding-top: .5rem; }
 .shots b { color: var(--ink); }
 .chart { margin-inline: 0; margin-bottom: 0; }
+.after { margin-top: 1.5rem; }
 .back { margin-bottom: 1.5rem; }
 .sheet { background: var(--card); }
 .live { background: #0e1014; color: #ecEEf2; }
